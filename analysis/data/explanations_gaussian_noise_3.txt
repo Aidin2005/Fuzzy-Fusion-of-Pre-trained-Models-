@@ -1,0 +1,23 @@
+gaussian_noise_3: models disagree and the proposed method is correct in 961 of 1408 cases
+
+Image 1: true = glioma, model answers = ['notumor', 'glioma', 'glioma'], fused = glioma
+inputs: sharpness=0.97, noise=0.87, contrast=0.44, consensus=0.90
+model importance: resnet50=0.21, vit_b16=0.45, convnext_tiny=0.34
+    rule [0.62]: IF sharpness is high AND noise is high AND contrast is low AND consensus is high THEN combine (resnet50 0.19, vit_b16 0.47, convnext_tiny 0.34)
+    rule [0.34]: IF sharpness is high AND noise is high AND contrast is high AND consensus is high THEN combine (resnet50 0.23, vit_b16 0.42, convnext_tiny 0.35)
+    rule [0.03]: IF sharpness is high AND noise is low AND contrast is low AND consensus is high THEN combine (resnet50 0.28, vit_b16 0.42, convnext_tiny 0.30) 
+
+Image 2: true = glioma, model answers = ['notumor', 'glioma', 'glioma'], fused = glioma
+inputs: sharpness=0.97, noise=0.86, contrast=0.34, consensus=0.85
+model importance: resnet50=0.20, vit_b16=0.46, convnext_tiny=0.34
+    rule [0.78]: IF sharpness is high AND noise is high AND contrast is low AND consensus is high THEN combine (resnet50 0.19, vit_b16 0.47, convnext_tiny 0.34)
+    rule [0.17]: IF sharpness is high AND noise is high AND contrast is high AND consensus is high THEN combine (resnet50 0.23, vit_b16 0.42, convnext_tiny 0.35)
+    rule [0.04]: IF sharpness is high AND noise is low AND contrast is low AND consensus is high THEN combine (resnet50 0.28, vit_b16 0.42, convnext_tiny 0.30) 
+
+Image 3: true = glioma, model answers = ['notumor', 'glioma', 'glioma'], fused = glioma
+inputs: sharpness=1.00, noise=1.00, contrast=0.63, consensus=0.78
+model importance: resnet50=0.23, vit_b16=0.43, convnext_tiny=0.34
+    rule [0.76]: IF sharpness is high AND noise is high AND contrast is high AND consensus is high THEN combine (resnet50 0.23, vit_b16 0.42, convnext_tiny 0.35)
+    rule [0.20]: IF sharpness is high AND noise is high AND contrast is low AND consensus is high THEN combine (resnet50 0.19, vit_b16 0.47, convnext_tiny 0.34)
+    rule [0.02]: IF sharpness is high AND noise is high AND contrast is high AND consensus is low THEN combine (resnet50 0.24, vit_b16 0.45, convnext_tiny 0.30) 
+

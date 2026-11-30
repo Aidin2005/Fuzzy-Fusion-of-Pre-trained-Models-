@@ -1,0 +1,17 @@
+method,condition,true,glioma,meningioma,notumor,pituitary
+Mean (soft voting),clean,glioma,317,17,32,2
+Mean (soft voting),clean,meningioma,1,358,14,4
+Mean (soft voting),clean,notumor,0,1,269,0
+Mean (soft voting),clean,pituitary,1,1,0,391
+Proposed: fuzzy rule-based stacking (TSK-1),clean,glioma,318,23,26,1
+Proposed: fuzzy rule-based stacking (TSK-1),clean,meningioma,2,364,8,3
+Proposed: fuzzy rule-based stacking (TSK-1),clean,notumor,1,0,268,1
+Proposed: fuzzy rule-based stacking (TSK-1),clean,pituitary,0,2,0,391
+Mean (soft voting),gaussian_noise_3,glioma,226,19,117,6
+Mean (soft voting),gaussian_noise_3,meningioma,22,248,90,17
+Mean (soft voting),gaussian_noise_3,notumor,0,0,270,0
+Mean (soft voting),gaussian_noise_3,pituitary,0,1,49,343
+Proposed: fuzzy rule-based stacking (TSK-1),gaussian_noise_3,glioma,282,58,22,6
+Proposed: fuzzy rule-based stacking (TSK-1),gaussian_noise_3,meningioma,13,345,8,11
+Proposed: fuzzy rule-based stacking (TSK-1),gaussian_noise_3,notumor,11,2,255,2
+Proposed: fuzzy rule-based stacking (TSK-1),gaussian_noise_3,pituitary,2,12,0,379

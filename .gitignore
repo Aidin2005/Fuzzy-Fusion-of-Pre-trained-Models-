@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Large or generated outputs of new runs (checkpoints are hundreds of MB)
+results/checkpoints/
+results/preds/
+results/tables/
+results/figures/
+results/archive*/
+analysis/tables/
+analysis/figures/
+
+# System and editor files
+.DS_Store
+.claude/
+.vscode/
+.idea/

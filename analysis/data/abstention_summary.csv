@@ -1,0 +1,4 @@
+risk score,AURC | clean,AURC | seen corruptions,AURC | unseen corruptions,coverage | clean,coverage | seen corruptions,coverage | unseen corruptions,accuracy on accepted | clean,accuracy on accepted | seen corruptions,accuracy on accepted | unseen corruptions,share of errors referred | clean,share of errors referred | seen corruptions,share of errors referred | unseen corruptions
+Mean + (1 - max p),0.0051,0.0832,0.0441,0.995,0.8883,0.9638,0.95,0.8274,0.8739,0.0411,0.3105,0.1389
+Proposed + (1 - max p),0.0054,0.0206,0.0195,0.9666,0.8667,0.8773,0.9677,0.959,0.956,0.3433,0.5609,0.5009
+Proposed + Mamdani risk,0.0096,0.0566,0.0426,0.9936,0.8741,0.9688,0.955,0.9066,0.9142,0.0597,0.091,0.0652

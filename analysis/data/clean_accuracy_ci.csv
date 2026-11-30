@@ -1,0 +1,14 @@
+method,accuracy,ci_low,ci_high
+resnet50,0.9176,0.9027,0.9304
+vit_b16,0.9503,0.9389,0.9609
+convnext_tiny,0.9439,0.9325,0.9553
+Mean (soft voting),0.9482,0.9368,0.9595
+Majority vote,0.9453,0.9339,0.956
+Weighted mean,0.9503,0.9389,0.9609
+Most confident model,0.9453,0.9332,0.9574
+Stacking (LogReg),0.9482,0.9361,0.9588
+Stacking (LogReg + quality),0.9496,0.9382,0.9602
+Choquet fuzzy integral,0.9482,0.9368,0.9595
+Sugeno fuzzy integral,0.9474,0.9354,0.9581
+Fuzzy TSK weighting (zero-order),0.9467,0.9347,0.9581
+Proposed: fuzzy rule-based stacking (TSK-1),0.9524,0.9403,0.9638

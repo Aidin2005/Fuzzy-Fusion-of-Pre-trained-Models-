@@ -1,0 +1,16 @@
+{
+  "train_before": 5600,
+  "test_before": 1600,
+  "images_with_a_copy": 2609,
+  "largest_group": 21,
+  "label_conflict_images": 13,
+  "test_duplicates_removed": 185,
+  "train_removed_as_test_leak": 935,
+  "train_duplicates_removed": 634,
+  "train_after": 4025,
+  "test_after": 1408,
+  "train": 3421,
+  "val": 604,
+  "test": 1408,
+  "dedup_version": "thumb_rmse_0.03"
+}

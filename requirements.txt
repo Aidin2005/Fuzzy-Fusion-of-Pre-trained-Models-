@@ -1,0 +1,13 @@
+torch>=2.2
+torchvision>=0.17
+timm>=1.0
+kagglehub
+numpy>=1.26
+scipy
+scikit-learn
+pandas
+matplotlib
+seaborn
+pillow
+tqdm
+nbformat  # only for scripts/build_notebooks.py

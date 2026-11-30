@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+type: software
+title: "Fuzzy Fusion of Pre-trained Models for Brain-Tumour MRI Classification"
+authors:
+  - family-names: Turdukulov
+    given-names: Aidin
+    affiliation: "Alatoo International University"
+  - family-names: Sarosh
+    given-names: Ahmad
+    affiliation: "Alatoo International University"
+license: MIT
+repository-code: "https://github.com/Aidin2005/Fuzzy-Fusion-of-Pre-trained-Models-"
+version: "1.0.0"
+date-released: "2026-11-30"
+keywords:
+  - brain tumour
+  - MRI
+  - fuzzy integral
+  - Takagi-Sugeno-Kang
+  - ensemble learning
+  - stacking
+  - robustness

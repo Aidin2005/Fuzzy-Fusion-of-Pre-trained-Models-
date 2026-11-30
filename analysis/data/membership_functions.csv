@@ -1,0 +1,9 @@
+variable,term,center,sigma,initial center
+sharpness,low,0.0971,0.2305,0.1
+sharpness,high,0.9223,0.2822,0.9
+noise,low,0.1027,0.3024,0.1
+noise,high,0.917,0.2951,0.9
+contrast,low,0.0963,0.2799,0.1
+contrast,high,0.9065,0.288,0.9
+consensus,low,0.0652,0.2264,0.1
+consensus,high,0.9422,0.0967,0.9

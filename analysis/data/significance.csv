@@ -1,0 +1,25 @@
+group,compared with,delta accuracy,p-value (McNemar),ci_low,ci_high,better,worse
+clean,Mean (soft voting),0.0043,0.21011,-0.0014,0.0107,11,5
+clean,Weighted mean,0.0021,0.60724,-0.0036,0.0071,9,6
+clean,Stacking (LogReg + quality),0.0028,0.34375,-0.0014,0.0071,7,3
+clean,Choquet fuzzy integral,0.0043,0.17957,-0.0007,0.0099,10,4
+clean,Fuzzy TSK weighting (zero-order),0.0056,0.076813,0.0007,0.0114,12,4
+clean,resnet50,0.0351,1.9067e-11,0.0241,0.0455,54,5
+clean,vit_b16,0.0021,0.60724,-0.0036,0.0071,9,6
+clean,convnext_tiny,0.0086,0.022656,0.0021,0.0156,18,6
+seen corruptions,Mean (soft voting),0.131,6.3356e-229,0.123,0.1391,1234,126
+seen corruptions,Weighted mean,0.0551,2.9976e-66,0.049,0.0614,624,158
+seen corruptions,Stacking (LogReg + quality),0.0044,0.011741,0.0012,0.0076,121,84
+seen corruptions,Choquet fuzzy integral,0.0913,1.1037e-141,0.0843,0.0984,905,133
+seen corruptions,Fuzzy TSK weighting (zero-order),0.059,3.0918e-76,0.053,0.0652,642,143
+seen corruptions,resnet50,0.3826,0.0,0.3712,0.393,3378,143
+seen corruptions,vit_b16,0.0551,2.9976e-66,0.049,0.0614,624,158
+seen corruptions,convnext_tiny,0.2218,0.0,0.2121,0.2308,1980,106
+unseen corruptions,Mean (soft voting),0.053,8.4929e-119,0.0484,0.0575,802,130
+unseen corruptions,Weighted mean,0.005,0.022372,0.0012,0.0091,388,326
+unseen corruptions,Stacking (LogReg + quality),-0.0049,0.016625,-0.0088,-0.001,304,367
+unseen corruptions,Choquet fuzzy integral,0.0238,7.7084e-37,0.0202,0.0275,444,143
+unseen corruptions,Fuzzy TSK weighting (zero-order),0.0167,3.296e-16,0.0129,0.0206,442,231
+unseen corruptions,resnet50,0.1305,0.0,0.124,0.1375,1823,170
+unseen corruptions,vit_b16,0.005,0.022372,0.0012,0.0091,388,326
+unseen corruptions,convnext_tiny,0.1004,3.0442e-270,0.0946,0.1061,1401,129

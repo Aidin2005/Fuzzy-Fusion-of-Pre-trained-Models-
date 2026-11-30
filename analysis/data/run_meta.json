@@ -1,0 +1,9 @@
+{
+  "temperatures": {
+    "resnet50": 1.106,
+    "vit_b16": 1.498,
+    "convnext_tiny": 1.027
+  },
+  "proposed_best_epoch": 128,
+  "predictions_file": "preds_seed42.npz"
+}
