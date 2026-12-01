@@ -1,0 +1,61 @@
+method,seed,group,accuracy
+vit_b16,-,clean,0.9502840909090909
+vit_b16,-,seen corruptions,0.8578361742424242
+vit_b16,-,unseen corruptions,0.9079861111111112
+Mean (soft voting),-,clean,0.9481534090909091
+Mean (soft voting),-,seen corruptions,0.7818418560606061
+Mean (soft voting),-,unseen corruptions,0.8598484848484849
+Stacking (LogReg + quality),-,clean,0.9495738636363636
+Stacking (LogReg + quality),-,seen corruptions,0.908499053030303
+Stacking (LogReg + quality),-,unseen corruptions,0.9179292929292929
+Choquet fuzzy integral,-,clean,0.9481534090909091
+Choquet fuzzy integral,-,seen corruptions,0.8216145833333334
+Choquet fuzzy integral,-,unseen corruptions,0.8891256313131313
+Sugeno fuzzy integral,-,clean,0.9474431818181818
+Sugeno fuzzy integral,-,seen corruptions,0.8284801136363636
+Sugeno fuzzy integral,-,unseen corruptions,0.8944128787878788
+FRS,0,clean,0.9509943181818182
+FRS,0,seen corruptions,0.911813446969697
+FRS,0,unseen corruptions,0.9065656565656566
+FRS single rule,0,clean,0.9495738636363636
+FRS single rule,0,seen corruptions,0.9071969696969697
+FRS single rule,0,unseen corruptions,0.9134311868686869
+Zero-order TSK,0,clean,0.9474431818181818
+Zero-order TSK,0,seen corruptions,0.8523910984848485
+Zero-order TSK,0,unseen corruptions,0.90396148989899
+FRS,1,clean,0.9517045454545454
+FRS,1,seen corruptions,0.9109848484848485
+FRS,1,unseen corruptions,0.9029356060606061
+FRS single rule,1,clean,0.9502840909090909
+FRS single rule,1,seen corruptions,0.91015625
+FRS single rule,1,unseen corruptions,0.9179292929292929
+Zero-order TSK,1,clean,0.9474431818181818
+Zero-order TSK,1,seen corruptions,0.8526278409090909
+Zero-order TSK,1,unseen corruptions,0.9061710858585859
+FRS,2,clean,0.9524147727272727
+FRS,2,seen corruptions,0.9116950757575758
+FRS,2,unseen corruptions,0.8904671717171717
+FRS single rule,2,clean,0.9517045454545454
+FRS single rule,2,seen corruptions,0.9126420454545454
+FRS single rule,2,unseen corruptions,0.8936237373737373
+Zero-order TSK,2,clean,0.9474431818181818
+Zero-order TSK,2,seen corruptions,0.8572443181818182
+Zero-order TSK,2,unseen corruptions,0.8752367424242424
+FRS,3,clean,0.9438920454545454
+FRS,3,seen corruptions,0.9058948863636364
+FRS,3,unseen corruptions,0.8922032828282829
+FRS single rule,3,clean,0.9488636363636364
+FRS single rule,3,seen corruptions,0.9055397727272727
+FRS single rule,3,unseen corruptions,0.9013573232323232
+Zero-order TSK,3,clean,0.9502840909090909
+Zero-order TSK,3,seen corruptions,0.8559422348484849
+Zero-order TSK,3,unseen corruptions,0.9084595959595959
+FRS,4,clean,0.9502840909090909
+FRS,4,seen corruptions,0.9107481060606061
+FRS,4,unseen corruptions,0.9122474747474747
+FRS single rule,4,clean,0.9509943181818182
+FRS single rule,4,seen corruptions,0.9088541666666666
+FRS single rule,4,unseen corruptions,0.9083806818181818
+Zero-order TSK,4,clean,0.9495738636363636
+Zero-order TSK,4,seen corruptions,0.8573626893939394
+Zero-order TSK,4,unseen corruptions,0.9070391414141414

@@ -323,6 +323,91 @@ Condition & ResNet-50 & ViT-B/16 & ConvNeXt-T & ResNet-50 & ViT-B/16 & ConvNeXt-
 
 
 # ---------------------------------------------------------------------------
+def refit_tables_and_numbers(summary, abl):
+    """Tables and macros from refit_fusion.py (image-clustered intervals, five re-fits of the fusion stage)."""
+    n = {}
+    acc = pd.read_csv(DATA / "refit_group_accuracy.csv")
+    cl = pd.read_csv(DATA / "refit_clustered_differences.csv")
+    met = pd.read_csv(DATA / "metrics_all_conditions.csv")
+    shares = pd.read_csv(DATA / "refit_model_shares.csv")
+    gk = {"clean": "Clean", "seen corruptions": "Seen", "unseen corruptions": "Unseen"}
+
+    # deterministic comparisons with ViT-B/16 (identical in the reported run and in the re-run)
+    det = {"StackQ": STACKQ, "Choquet": "Choquet fuzzy integral", "Sugeno": "Sugeno fuzzy integral", "Mean": "Mean (soft voting)"}
+    lines = []
+    for k, m in det.items():
+        cells = [METHOD_TEX[m]]
+        for g, gs in gk.items():
+            r = cl[(cl.a == m) & (cl.b == "vit_b16") & (cl.group == g)].iloc[0]
+            cells.append(f"${r.delta_pp:+.2f}$ {{\\scriptsize [${r.ci_low_pp:+.2f}$, ${r.ci_high_pp:+.2f}$]}}")
+            n[f"c{k}{gs}"], n[f"cLo{k}{gs}"], n[f"cHi{k}{gs}"] = (f"{r.delta_pp:+.2f}", f"{r.ci_low_pp:+.2f}",
+                                                                  f"{r.ci_high_pp:+.2f}")
+        lines.append(" & ".join(cells) + " \\\\")
+    write("tab_clustered", f"""\\begin{{tabular}}{{@{{}}lccc@{{}}}}
+\\toprule
+Method minus ViT-B/16 & Clean & Seen & Unseen \\\\
+\\midrule
+{chr(10).join(lines)}
+\\bottomrule
+\\end{{tabular}}
+""")
+
+    # five re-fits: accuracy of the learned fuzzy methods, reported run vs re-fits
+    rows = [("ViT-B/16", "vit_b16", "vit_b16", None), ("Stacking (LR + quality)", STACKQ, STACKQ, None),
+            ("FRS", PROPOSED, "FRS", None), ("FRS, single rule", None, "FRS single rule",
+                                              "Ablation: single rule (no fuzzy partition)"),
+            ("Zero-order TSK weighting", "Fuzzy TSK weighting (zero-order)", "Zero-order TSK", None)]
+    lines = []
+    for lab, rep, ref, ablname in rows:
+        cells = [lab]
+        for g in GROUPS:
+            v = abl.loc[ablname, f"accuracy | {g}"] if ablname else summary.loc[rep, f"accuracy | {g}"]
+            cells.append(p1(v))
+        for g in GROUPS:
+            a = 100 * acc[(acc.method == ref) & (acc.group == g)]["accuracy"]
+            cells.append(f"{a.iloc[0]:.1f}" if len(a) == 1 else f"{a.mean():.1f} {{\\scriptsize ({a.min():.1f}--{a.max():.1f})}}")
+        lines.append(" & ".join(cells) + " \\\\")
+    write("tab_refit", f"""\\begin{{tabular}}{{@{{}}lcccccc@{{}}}}
+\\toprule
+ & \\multicolumn{{3}}{{c}}{{Reported run (Colab)}} & \\multicolumn{{3}}{{c}}{{Five re-fits: mean (min--max)}} \\\\
+\\cmidrule(lr){{2-4}}\\cmidrule(l){{5-7}}
+Method & Clean & Seen & Unseen & Clean & Seen & Unseen \\\\
+\\midrule
+{chr(10).join(lines)}
+\\bottomrule
+\\end{{tabular}}
+""")
+
+    # macros summarising the re-fits
+    def summ(b, g):
+        s = cl[(cl.a == "FRS") & (cl.b == b) & (cl.group == g)]
+        return s, int((s.ci_high_pp < 0).sum()), int((s.ci_low_pp > 0).sum()), int((s.delta_pp < 0).sum())
+    for key, b in [("Part", "FRS single rule"), ("Stack", STACKQ), ("Vit", "vit_b16")]:
+        for g, gs in gk.items():
+            s, sig_neg, sig_pos, neg = summ(b, g)
+            n[f"rf{key}{gs}Min"], n[f"rf{key}{gs}Max"] = f"{s.delta_pp.min():+.2f}", f"{s.delta_pp.max():+.2f}"
+            n[f"rf{key}{gs}SigNeg"], n[f"rf{key}{gs}SigPos"], n[f"rf{key}{gs}Neg"] = str(sig_neg), str(sig_pos), str(neg)
+    n["rfN"] = str(acc.seed[acc.seed != "-"].nunique())
+    for ref, k in [("FRS", "FRS"), ("FRS single rule", "Single"), ("Zero-order TSK", "TSKzero")]:
+        for g, gs in gk.items():
+            a = 100 * acc[(acc.method == ref) & (acc.group == g)]["accuracy"]
+            n[f"rf{k}{gs}Lo"], n[f"rf{k}{gs}Hi"] = f"{a.min():.1f}", f"{a.max():.1f}"
+    w = shares.pivot_table(index=["seed", "condition"], columns="model", values="share")
+    n["rfVitLargest"], n["rfVitCells"] = str(int((w.idxmax(axis=1) == "vit_b16").sum())), str(len(w))
+    mean = shares.groupby(["condition", "model"])["share"].mean().unstack()
+    n["rfVitShareLo"], n["rfVitShareHi"] = f"{mean.vit_b16.min():.2f}", f"{mean.vit_b16.max():.2f}"
+    n["rfVitShareAllLo"], n["rfVitShareAllHi"] = f"{shares[shares.model == 'vit_b16'].share.min():.2f}", \
+        f"{shares[shares.model == 'vit_b16'].share.max():.2f}"
+    # per-condition accuracies of the reported run at the highest severity
+    t = met.set_index(["method", "condition"])["accuracy"]
+    for c, k in [("gaussian_noise_3", "NoiseThree"), ("gaussian_blur_3", "BlurThree"), ("jpeg_3", "JpegThree"),
+                 ("low_contrast_3", "ContrastThree"), ("bias_field_3", "BiasThree")]:
+        n[f"accFRS{k}"] = p1(t[(PROPOSED, c)])
+        n[f"accStackQ{k}"] = p1(t[(STACKQ, c)])
+    return n
+
+
+# ---------------------------------------------------------------------------
 def n_missed(cm, method, condition="gaussian_noise_3"):
     """Tumour images (glioma, meningioma, pituitary) predicted as 'no tumour'."""
     sub = cm[(cm.method == method) & (cm.condition == condition)].set_index("true")
@@ -438,6 +523,8 @@ def numbers(report, counts, summary, ci, sig, abl, abst, mf, rules, cond, cm, me
     n["nllLearnedCleanMax"] = f"{max(S(m, 'nll', 'clean') for m in learned):.2f}"
     n["nllMeanCleanTwo"] = f"{S('Mean (soft voting)', 'nll', 'clean'):.2f}"
     n["missedRatioNoiseThree"] = f"{n_missed(cm, 'Mean (soft voting)') / n_missed(cm, PROPOSED):.1f}"
+    if (DATA / "refit_group_accuracy.csv").exists():
+        n.update(refit_tables_and_numbers(summary, abl))
     # missed tumours (tumour images predicted as 'no tumour')
     for (m, c), sub in cm.groupby(["method", "condition"]):
         M = sub.set_index("true").loc[CLASSES, CLASSES].to_numpy()

@@ -7,8 +7,6 @@ venv/
 
 # Large or generated outputs of new runs (checkpoints are hundreds of MB)
 results/checkpoints/
-results/preds/
-results/tables/
 results/figures/
 results/archive*/
 analysis/tables/

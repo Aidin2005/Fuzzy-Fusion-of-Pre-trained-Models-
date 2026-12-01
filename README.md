@@ -36,8 +36,9 @@ noise, Gaussian blur) and 9 (unseen: JPEG compression, low contrast, bias field)
   (9 vs 6 discordant test images, exact McNemar p = 0.61).
 - **Corrupted images:** gains came from *learning* the combination (stacking), not from fuzzy aggregation; the
   Choquet and Sugeno fuzzy integrals were less accurate than ViT-B/16 alone.
-- **Fuzzy partition:** FRS without its fuzzy partition (a single rule, i.e. regularised stacking) was more accurate on
-  unseen corruptions; the partition helped only on the corruptions it had been fitted on.
+- **Fuzzy partition:** in five re-fits of the fusion stage, the fuzzy partition of FRS never improved accuracy
+  reliably and lowered it on unseen corruptions in four of them; FRS was less accurate than plain stacking on unseen
+  corruptions in all five re-fits (image-clustered bootstrap intervals).
 - **Data hygiene:** 2,609 of 7,200 images in the public corpus had an exact or near copy,
   and 935 training images were copies of test images; all were removed before training.
 
@@ -56,10 +57,15 @@ noise, Gaussian blur) and 9 (unseen: JPEG compression, low contrast, bias field)
 ├── notebooks/              # notebooks to run on Google Colab (outputs cleared)
 │   ├── 01_train_and_extract.ipynb   # GPU: data, fine-tuning, logits for all conditions
 │   └── 02_fusion_experiments.ipynb  # CPU: fusion methods, tables, figures
-├── results/colab_v2/       # the executed notebooks of the reported run, with all outputs
+├── results/
+│   ├── colab_v2/           #   the executed notebooks of the reported run, with all outputs
+│   ├── preds/preds_seed42.npz  # logits of all backbones under all conditions (validation and test)
+│   ├── tables/seed42/      #   per-condition metrics of every method in the reported run
+│   ├── splits.csv          #   cleaned file list with the train / val / test assignment
+│   └── dedup_report.json   #   duplicate-removal report
 ├── analysis/               # every number of the study, extracted from the executed notebooks
 │   ├── data/               #   CSV / JSON (summary tables, significance tests, ablation, rules, ...)
-│   └── scripts/            #   extract_results.py, make_tables.py, make_figures.py
+│   └── scripts/            #   extract_results.py, refit_fusion.py, make_tables.py, make_figures.py
 ├── scripts/                # smoke_test.py (runs the whole pipeline on synthetic data), build_notebooks.py
 └── requirements.txt
 ```
@@ -72,7 +78,8 @@ Images linked by identical files (MD5) or by a root-mean-square difference of at
 thumbnails form duplicate groups. Groups with conflicting labels are removed, one image per group is kept, and every
 training image that duplicates a test image is removed. The final split has 3,421 training,
 604 validation and 1,408 test images. The corpus has no patient identifiers, so the split is
-free of near-duplicates but not patient-disjoint.
+free of near-duplicates but not patient-disjoint. `results/splits.csv` lists every image with its split; paths are
+those of the Kaggle copy used in the run (`/kaggle/input/brain-tumor-mri-dataset/...`).
 
 ## Method in brief
 
@@ -102,6 +109,7 @@ DataLoader warnings such as `can only test a child process` in the Colab logs ar
 pip install numpy pandas matplotlib
 cd analysis
 python scripts/extract_results.py   # executed notebooks -> data/ (with consistency checks)
+python scripts/refit_fusion.py      # saved predictions -> five re-fits of the fusion stage, clustered intervals (~2 min; needs torch)
 python scripts/make_tables.py       # data/ -> tables/ (LaTeX tables and number macros)
 python scripts/make_figures.py      # data/ -> figures/
 ```
@@ -115,7 +123,8 @@ python -m scripts.smoke_test
 
 ## Limitations
 
-One training seed; one public corpus without patient identifiers (adjacent slices of a patient can occur in both
+One training seed for the backbones (the fusion stage was re-fitted five times; gradient-trained fuzzy fusion varies
+by more than a point between fits); one public corpus without patient identifiers (adjacent slices of a patient can occur in both
 training and test data); synthetic rather than real scanner artefacts. See the manuscript for details.
 
 ## Citation

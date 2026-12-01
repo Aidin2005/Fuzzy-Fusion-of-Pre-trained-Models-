@@ -355,14 +355,87 @@ def fig_ablation(abl):
     save(fig, "fig9_ablation")
 
 
+def fig_severity(metrics):
+    """Accuracy per corruption and severity for the backbone ViT-B/16 and the key fusion methods (reported run)."""
+    shown = [("vit_b16", "ViT-B/16 alone", GREY, (0, (3, 2))), ("Mean (soft voting)", "Soft voting", "#eda100", "-"),
+             ("Choquet fuzzy integral", "Choquet integral", S3, "-"),
+             ("Stacking (LogReg + quality)", "Stacking (LR + quality)", S2, "-"), (PROPOSED, "FRS", S1, "-")]
+    fig, axes = plt.subplots(1, 5, figsize=(TEXT_W, 2.05), sharey=True)
+    for ax, c in zip(axes, CORRUPTIONS):
+        for m, lab, col, ls in shown:
+            sub = metrics[metrics.method == m].set_index("condition")["accuracy"]
+            ys = pct([sub["clean"]] + [sub[f"{c}_{s}"] for s in (1, 2, 3)])
+            ax.plot(range(4), ys, color=col, lw=1.6 if m == PROPOSED else 1.3, ls=ls, marker="o",
+                    ms=3.2 if m == PROPOSED else 2.6, mec="#ffffff", mew=0.6, label=lab, zorder=3 if m == PROPOSED else 2)
+        ax.set_title(f"{CORR_LABEL[c]}\n[{'seen' if c in SEEN else 'unseen'}]", loc="left", fontsize=7.5)
+        ax.set_xticks(range(4), ["0", "1", "2", "3"])
+        ax.set_xlabel("Severity")
+        ax.set_ylim(55, 97)
+        ax.grid(axis="y")
+    axes[0].set_ylabel("Test accuracy (%)")
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.1), handlelength=2.2)
+    fig.tight_layout(w_pad=0.5)
+    fig.subplots_adjust(bottom=0.3)
+    save(fig, "fig6_fusion_vs_severity")
+
+
+def fig_shares(shares):
+    """Mean share of each backbone in FRS per test condition, mean and range over the five re-fits."""
+    conds = ["clean"] + [f"{c}_{s}" for c in CORRUPTIONS for s in (1, 2, 3)]
+    short = {"gaussian_noise": "N", "gaussian_blur": "B", "jpeg": "J", "low_contrast": "C", "bias_field": "F"}
+    labels = ["clean"] + [f"{short[c.rsplit('_', 1)[0]]}{c.rsplit('_', 1)[1]}" for c in conds[1:]]
+    fig, ax = plt.subplots(figsize=(TEXT_W, 1.9))
+    x = np.arange(len(conds))
+    for m in MODELS:
+        sub = shares[shares.model == m].groupby("condition")["share"]
+        mean, lo, hi = [sub.agg(f).reindex(conds).to_numpy() for f in ("mean", "min", "max")]
+        ax.fill_between(x, lo, hi, color=MODEL_COLOR[m], alpha=0.12, lw=0)
+        ax.plot(x, mean, color=MODEL_COLOR[m], lw=1.6, marker="o", ms=3, mec="#ffffff", mew=0.6, label=MODEL_LABEL[m])
+    for b in (0.5, 3.5, 6.5, 9.5, 12.5):
+        ax.axvline(b, color=GRID, lw=0.6, zorder=0)
+    ax.set_xticks(x, labels)
+    ax.set_xlim(-0.5, len(conds) - 0.5)
+    ax.set_ylim(0.15, 0.52)
+    ax.set_ylabel("Share in FRS")
+    ax.set_xlabel("Test condition (N noise, B blur, J JPEG, C low contrast, F bias field; 1-3 severity)")
+    ax.grid(axis="y")
+    ax.legend(loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.22))
+    fig.tight_layout()
+    save(fig, "fig8b_model_importance")
+
+
+def fig_refits(cl):
+    """Image-clustered differences of FRS with its single-rule version and with stacking, per re-fit seed."""
+    comps = [("FRS single rule", "FRS minus its single-rule version\n(effect of the fuzzy partition)"),
+             ("Stacking (LogReg + quality)", "FRS minus stacking (LR + quality)")]
+    fig, axes = plt.subplots(1, 2, figsize=(TEXT_W, 2.1), sharey=True)
+    offs = {0: -0.24, 1: -0.12, 2: 0.0, 3: 0.12, 4: 0.24}
+    for ax, (b, title) in zip(axes, comps):
+        sub = cl[(cl.a == "FRS") & (cl.b == b)]
+        for k, g in enumerate(GROUPS):
+            for _, r in sub[sub.group == g].iterrows():
+                y = k + offs[int(r.seed)]
+                sig = r.ci_low_pp > 0 or r.ci_high_pp < 0
+                ax.plot([r.ci_low_pp, r.ci_high_pp], [y, y], color=S1 if sig else GREY, lw=1.1)
+                ax.scatter([r.delta_pp], [y], s=16, color=S1 if sig else GREY, edgecolor="#ffffff", lw=0.6, zorder=3)
+        ax.axvline(0, color=INK2, lw=0.7)
+        ax.set_title(title, loc="left", fontsize=7.5)
+        ax.grid(axis="x")
+    axes[0].set_yticks(range(3), ["Clean", "Seen", "Unseen"])
+    axes[0].invert_yaxis()
+    fig.supxlabel("Accuracy difference (percentage points) with 95% image-clustered bootstrap interval; one row per re-fit",
+                  fontsize=7.5, color=INK2, y=0.02)
+    fig.tight_layout(w_pad=1.0)
+    save(fig, "fig10_refits")
+
+
 def copy_notebook_figures():
-    """Figures that need the images or per-condition predictions; copied from the executed notebooks."""
+    """Figures that need the images; copied from the executed notebooks."""
     import base64
     import json
 
     wanted = {(RUN / "01_train_and_extract.ipynb", 8, 0): "fig2_corruption_examples",
-              (RUN / "02_fusion_experiments.ipynb", 14, 0): "fig6_fusion_vs_severity",
-              (RUN / "02_fusion_experiments.ipynb", 15, 0): "fig8b_model_importance",
               (RUN / "02_fusion_experiments.ipynb", 18, 1): "figS_risk_coverage_noise3"}
     for (nb, cell, k), name in wanted.items():
         cells = json.loads(nb.read_text())["cells"]
@@ -397,6 +470,11 @@ def main():
     fig_confusion(cm, counts)
     fig_membership(mf)
     fig_ablation(abl)
+    if (DATA / "metrics_all_conditions.csv").exists():  # written by refit_fusion.py from the saved run
+        fig_severity(pd.read_csv(DATA / "metrics_all_conditions.csv"))
+    if (DATA / "refit_model_shares.csv").exists():
+        fig_shares(pd.read_csv(DATA / "refit_model_shares.csv"))
+        fig_refits(pd.read_csv(DATA / "refit_clustered_differences.csv"))
     copy_notebook_figures()
 
 
